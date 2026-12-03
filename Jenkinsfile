@@ -2,26 +2,25 @@ pipeline {
     agent any
 
     tools {
-        // Must match the exact tool names configured in Manage Jenkins -> Tools
-        maven 'Maven_3'
+        // Must match the exact names configured in Manage Jenkins -> Tools
         jdk 'JDK_21'
+        maven 'Maven_3'
     }
 
     stages {
         stage('Checkout') {
             steps {
-                // Pulls code from the configured SCM repository
                 checkout scm
             }
         }
 
-        stage('Build & Compile') {
+        stage('Compile Tests') {
             steps {
                 bat 'mvn clean test-compile'
             }
         }
 
-        stage('Run Selenium Test Suite') {
+        stage('Run TestNG Suite') {
             steps {
                 bat 'mvn test'
             }
@@ -30,7 +29,7 @@ pipeline {
 
     post {
         always {
-            // Publishes TestNG/Surefire XML reports in Jenkins UI
+            // Parses Surefire/TestNG XML results into Jenkins' Test Result dashboard
             junit '**/target/surefire-reports/*.xml'
         }
     }
